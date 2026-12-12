@@ -1,7 +1,16 @@
 # 快应用动画
 
-CH-QUICK-001，Figma 80:1281。开启动画与关闭动画独立保存，合并同一应用短时间内重复生命周期通知。过渡绘制与生命周期订阅待固件验证。
+CH-QUICK-001/002，Figma 80:1281。开启动画与关闭动画独立保存。
+Cube 提供偏好与开关页面，宿主负责合并生命周期事件、原生过渡和资源回收。
 
-Apache-2.0。使用主仓 sdk/include/cube_plugin.h。主机检查命令为 `clang -Wall -Wextra -Werror -I../../sdk/include tests.c -o /tmp/quick_app_animation && /tmp/quick_app_animation`。
+仅声明 `p67-3.101.043`。对应 Core 适配器先播放图标启动动画，等待内容首帧后淡出。
+退出前截图，回到桌面后播放原生退出动画。重复打开、深链接透传、停用恢复和
+延迟释放由主仓状态机及编译 ARM 回调测试覆盖。Mirage 实际渲染和真机稳定性待复测。
 
-开发中，仅主机模型测试。缺少已核验的目标适配器，构建器禁止打包。
+Apache-2.0，使用公开的 `sdk/include/cube_development.h` 可选尾表。
+主机检查命令如下。
+
+```sh
+clang -Wall -Wextra -Werror -I../../sdk/include tests.c -o /tmp/quick_app_animation
+/tmp/quick_app_animation
+```
