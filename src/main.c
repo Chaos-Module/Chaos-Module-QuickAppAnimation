@@ -9,15 +9,13 @@ static void status_row(const cube_ui_v1 *ui) {
     ui->row(ui->parent, "操作失败", "请检查设置后重试", 0, CUBE_ROW_INFO);
 }
 static uint8_t mask;
-static uint32_t last_app, last_event, last_time;
+/* Core merges lifecycle events while a transition owns its surface. Returning
+ * the preference on every query also lets Core recover the native root path
+ * after an unsupported/deep-link show request. */
 static uint32_t transition(uint32_t app, uint32_t kind, uint32_t now) {
+  (void)now;
   if (!host || !app || (kind != 1 && kind != 2))
     return 0;
-  if (app == last_app && kind == last_event && now - last_time < 240)
-    return 0;
-  last_app = app;
-  last_event = kind;
-  last_time = now;
   return mask & kind ? 200 : 0;
 }
 static int32_t activate(const cube_host_v1 *h) {
@@ -31,7 +29,6 @@ static int32_t activate(const cube_host_v1 *h) {
     return -22;
   host = h;
   error = 0;
-  last_event = 0;
   if (mask && api->transitions(h->owner, transition)) {
     host = NULL;
     return -16;
@@ -67,8 +64,7 @@ static int32_t event(uint32_t p, uint32_t a) {
       api->transitions(host->owner, mask ? transition : NULL);
     if (!error) {
       mask = next;
-      last_event = 0;
-    }
+        }
   }
   host->redraw(host->owner);
   return 0;

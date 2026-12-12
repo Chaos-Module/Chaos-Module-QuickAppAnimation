@@ -74,7 +74,7 @@ int main(void) {
   assert(!event(0, 1) && error && !notify && !mask);
   fail = 0;
   assert(!event(0, 1) && notify && notify(1, 1, 0xfffffff0) == 200);
-  assert(!notify(1, 1, 3) && !notify(1, 2, 6));
+  assert(notify(1, 1, 3) == 200 && !notify(1, 2, 6));
   assert(!event(0, 2) && notify(1, 2, 7) == 200 && notify(2, 2, 8) == 200);
   assert(!event(0, 1) && !notify(1, 1, 9) && notify(1, 2, 10) == 200);
   assert(!deactivate() && !notify && !activate(b) && mask == 2);
